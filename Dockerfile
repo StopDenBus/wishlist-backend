@@ -1,6 +1,6 @@
 FROM ghcr.io/astral-sh/uv:0.13.14 AS uv
 
-FROM python:3.13-alpine3.22 AS build
+FROM python:3.14-alpine3.22 AS build
 COPY --from=uv /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -11,7 +11,7 @@ RUN uv sync --locked --no-dev --no-install-project
 COPY src ./src
 RUN uv sync --locked --no-dev --no-editable
 
-FROM python:3.13-alpine3.22
+FROM python:3.14-alpine3.22
 ENV PATH=/app/.venv/bin:$PATH \
     PYTHONUNBUFFERED=1
 
