@@ -19,6 +19,17 @@ dependencies = [
 [tool.poetry]
 packages = [{include = "wishlist_backend", from = "src"}]
 
+[tool.poetry.group.test]
+optional = true
+
+[tool.poetry.group.test.dependencies]
+pytest = ">=9.0.0,<10.0.0"
+httpx2 = ">=2.18.0,<3.0.0"
+aiosqlite = ">=0.22.0,<0.23.0"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
