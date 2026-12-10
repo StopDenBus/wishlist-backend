@@ -1,10 +1,21 @@
+FROM ghcr.io/astral-sh/uv:0.13.13 AS uv
+
+FROM python:3.13-alpine3.22 AS build
+COPY --from=uv /uv /usr/local/bin/uv
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PYTHON_DOWNLOADS=never
+WORKDIR /app
+COPY pyproject.toml uv.lock README.md ./
+RUN uv sync --locked --no-dev --no-install-project
+COPY src ./src
+RUN uv sync --locked --no-dev --no-editable
+
 FROM python:3.13-alpine3.22
+ENV PATH=/app/.venv/bin:$PATH \
+    PYTHONUNBUFFERED=1
 
-ARG POETRY_VERSION=2.2.1
-
-RUN pip install "poetry==${POETRY_VERSION}" && apk add cargo
-
-# Create a custom user with UID 1234 and GID 1234
+# Create a custom user with UID 1001 and GID 1001
 RUN addgroup --gid 1001 app && \
     adduser --disabled-password --home /app --ingroup app --uid 1001 app
 
@@ -12,12 +23,8 @@ USER app
 
 WORKDIR /app
 
-COPY --chown=app:app . /app/
-
-RUN chmod u+x /app/entrypoint.sh
-
-RUN poetry lock && poetry install --no-root
+COPY --from=build --chown=app:app /app/.venv /app/.venv
 
 EXPOSE 8000
 
-ENTRYPOINT ["/app/entrypoint.sh"]
+ENTRYPOINT ["start"]
