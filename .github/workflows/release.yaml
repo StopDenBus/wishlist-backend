@@ -84,7 +84,7 @@ jobs:
         run: |
           npm install --no-save --no-package-lock \
             semantic-release@25 \
-            conventional-changelog-conventionalcommits \
+            conventional-changelog-conventionalcommits@9 \
             @semantic-release/exec
           args=()
           [ "$DRY_RUN" = "true" ] && args+=(--dry-run)
